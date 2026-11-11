@@ -122,7 +122,7 @@ func Load(cfg *config.Config) (*[]Metrics, error) {
 				return err
 			}
 
-			// Verifica se é um ficheiro e se o nome é "definition.yaml"
+			// Verify if it is a flien and if the name is "definition.yaml"
 			if !d.IsDir() && d.Name() == "definition.yaml" {
 
 				var metrics Metrics
@@ -196,7 +196,7 @@ func Load(cfg *config.Config) (*[]Metrics, error) {
 			return err
 		}
 
-		// Verifica se é um ficheiro e se o nome é "definition.yaml"
+		// verify if it is a file and if the name is "definition.yaml"
 		if !d.IsDir() && d.Name() == "definition.yaml" {
 
 			var metrics Metrics
