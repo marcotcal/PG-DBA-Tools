@@ -10,7 +10,7 @@ commands:
     description: Show Memory Usage
     type: command
     cmd_group: memory
-    file_name: memory_usage
+    file_name: memory_summary
 
   - name: mount_points
     description: Show mount points

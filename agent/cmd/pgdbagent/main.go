@@ -49,11 +49,20 @@ func main() {
 
 	for _, metric := range *metrics {
 
-		fmt.Println("Group: ", metric.Group, " Cluster Version", metric.PostgreSQLVersion)
+		if len(metric.Queries) > 0 {
+			fmt.Println("Group: ", metric.Group, " Cluster Version:", metric.PostgreSQLVersion)
+			for _, query := range metric.Queries {
+				fmt.Println("   Query Name: ", query.Name)
+				//fmt.Println(query.Query)
+			}
+		}
 
-		for _, query := range metric.Queries {
-			fmt.Println("   Query Name: ", query.Name)
-			//fmt.Println(query.Query)
+		if len(metric.Commands) > 0 {
+			fmt.Println("Operating System:", metric.OperatingSystem)
+			for _, command := range metric.Commands {
+				fmt.Println("   Command Group: ", command.CmdGroup, "Command Name: ", command.Name)
+				//fmt.Println(query.Query)
+			}
 		}
 
 	}

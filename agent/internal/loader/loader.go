@@ -96,8 +96,7 @@ func (cmd *CommandDefinition) loadCmdFromFile(path, cmdGroup string, name string
 		}
 		return string(command)
 	} else if errors.Is(err, os.ErrNotExist) {
-		// file does not exists
-		return ""
+		log.Fatal(err)
 	} else {
 		// another error
 		log.Fatal(err)
