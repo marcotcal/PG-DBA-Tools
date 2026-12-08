@@ -12,4 +12,3 @@ type BaseModel interface {
 	getCommand()
 }
 
-type 
