@@ -6,3 +6,10 @@
 ********************************************************************************/
 
 package models
+
+type BaseModel interface {
+	execute()
+	getCommand()
+}
+
+type 

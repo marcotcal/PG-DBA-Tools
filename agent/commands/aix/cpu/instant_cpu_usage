@@ -1,1 +1,1 @@
-vmstat
+vmstat 1 5 | awk 'NR > 1 {print $13, $14, $15, $16, $17}'

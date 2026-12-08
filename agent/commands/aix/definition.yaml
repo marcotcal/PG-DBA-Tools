@@ -5,6 +5,25 @@ commands:
     type: command
     cmd_group: cpu
     file_name: instant_cpu_usage
+    model:
+      type: table
+      header: 1
+      columns:
+        - name: us  
+          type: integer
+          description: Time in user mode
+        - name: sy  
+          type: integer
+          description: Time in system mode
+        - name: id
+          type: integer
+          description: Idle Percent.
+        - name: wa
+          type: integer
+          description: Idle I/O wait
+        - name: st
+          type: integer 
+          description: Not made availably by hypervisor
 
   - name: memory_usage
     description: Show Memory Usage
