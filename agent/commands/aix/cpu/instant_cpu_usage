@@ -1,1 +1,1 @@
-vmstat 1 5 | awk 'NR > 1 {print $13, $14, $15, $16, $17}'
+echo $(vmstat -w | tail -n 1 | awk '{print 100 - $16}')

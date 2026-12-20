@@ -23,7 +23,11 @@ commands:
           description: Idle I/O wait
         - name: st
           type: integer 
-          description: Not made availably by hypervisor
+          description: Time stolen from a virtual machine
+        - name: gu
+          type: integer
+          description: Time spent running KVM guest code
+
 
   - name: memory_usage
     description: Show Memory Usage

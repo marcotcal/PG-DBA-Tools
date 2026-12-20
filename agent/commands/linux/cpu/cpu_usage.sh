@@ -14,5 +14,5 @@ diff_total=$((total2 - total1))
 diff_idle=$((idle2 - idle1))
 cpu_uso=$(( (100 * (diff_total - diff_idle)) / diff_total ))
 
-echo "Uso da CPU (último segundo): ${cpu_uso}%"
+echo "CPU Usage (last second): ${cpu_uso}%"
 

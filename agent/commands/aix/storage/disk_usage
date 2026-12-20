@@ -1,0 +1,1 @@
+df -P / | awk 'NR==2 {printf "%s\t\t", $5}'
