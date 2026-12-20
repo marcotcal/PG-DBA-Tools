@@ -1,4 +1,33 @@
 commands:
+
+  - name: cpu_stats
+    description: Show CPU stats table
+    type: command
+    cmd_group: cpu
+    file_name: cpu_stats
+    model:
+      type: table
+      header: 1
+      columns:
+        - name: us  
+          type: integer
+          description: Time in user mode
+        - name: sy  
+          type: integer
+          description: Time in system mode
+        - name: id
+          type: integer
+          description: Idle Percent.
+        - name: wa
+          type: integer
+          description: Idle I/O wait
+        - name: st
+          type: integer 
+          description: Time stolen from a virtual machine
+        - name: gu
+          type: integer
+          description: Time spent running KVM guest code
+          
   - name: instant_cpu_usage
     description: Show CPU Usage
     type: command
