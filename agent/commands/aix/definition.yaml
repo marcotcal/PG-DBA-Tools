@@ -10,7 +10,7 @@ commands:
     description: Show Memory Usage
     type: command
     cmd_group: memory
-    file_name: memory_summary
+    file_name: free_memory_percent
 
   - name: disk_usage
     description: Show disk Usage

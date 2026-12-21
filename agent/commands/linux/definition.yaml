@@ -6,26 +6,26 @@ commands:
     cmd_group: cpu
     file_name: cpu_stats
     model:
-      type: table
+      model_type: table
       header: 1
       columns:
         - name: us  
-          type: integer
+          data_type: integer
           description: Time in user mode
         - name: sy  
-          type: integer
+          data_type: integer
           description: Time in system mode
         - name: id
-          type: integer
+          data_type: integer
           description: Idle Percent.
         - name: wa
-          type: integer
+          data_type: integer
           description: Idle I/O wait
         - name: st
-          type: integer 
+          data_type: integer 
           description: Time stolen from a virtual machine
         - name: gu
-          type: integer
+          data_type: integer
           description: Time spent running KVM guest code
           
   - name: instant_cpu_usage

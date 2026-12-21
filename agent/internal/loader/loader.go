@@ -17,16 +17,58 @@ import (
 	"os"
 	"path/filepath"
 	"pgdbagent/internal/config"
+	"pgdbagent/internal/models"
 	"sort"
 	"strings"
 
 	"gopkg.in/yaml.v3"
 )
 
-func Load(cfg *config.Config) (*[]Metrics, error) {
+func loadQueryFromFile(path string, pgVersion string, versions []string, name string) (string, error) {
+
+	for _, version := range versions {
+
+		if version > pgVersion {
+			continue
+		}
+
+		queryPath := filepath.Join(path, version, name)
+
+		query, err := os.ReadFile(queryPath)
+
+		if err == nil {
+			return string(query), nil
+		}
+
+		if os.IsNotExist(err) {
+			continue
+		}
+
+		return "", err
+	}
+
+	return "", fmt.Errorf(
+		"query file %s not found for PostgreSQL version %s",
+		name, pgVersion,
+	)
+}
+
+func loadCmdFromFile(path, cmdGroup, name string) (string, error) {
+
+	commandPath := filepath.Join(path, cmdGroup, name)
+
+	command, err := os.ReadFile(commandPath)
+	if err != nil {
+		return "", err
+	}
+
+	return string(command), nil
+}
+
+func Load(cfg *config.Config) (*[]models.Metrics, error) {
 
 	// metrics for queries and commands
-	list := []Metrics{}
+	list := []models.Metrics{}
 
 	// searh for queries
 
@@ -42,7 +84,7 @@ func Load(cfg *config.Config) (*[]Metrics, error) {
 			// Verify if it is a flien and if the name is "definition.yaml"
 			if !d.IsDir() && d.Name() == "definition.yaml" {
 
-				var metrics Metrics
+				var metrics models.Metrics
 
 				parts := strings.Split(path, string(filepath.Separator))
 				group := filepath.Base(filepath.Dir(path))
@@ -86,8 +128,12 @@ func Load(cfg *config.Config) (*[]Metrics, error) {
 
 				for index := range metrics.Queries {
 
-					query := metrics.Queries[index].loadQueryFromFile(dirPath, cluster.MajorVersion,
+					query, err := loadQueryFromFile(dirPath, cluster.MajorVersion,
 						metrics.VersionsInPath, metrics.Queries[index].FileName)
+
+					if err != nil {
+						return err
+					}
 
 					metrics.Queries[index].Query = query
 
@@ -116,7 +162,7 @@ func Load(cfg *config.Config) (*[]Metrics, error) {
 		// verify if it is a file and if the name is "definition.yaml"
 		if !d.IsDir() && d.Name() == "definition.yaml" {
 
-			var metrics Metrics
+			var metrics models.Metrics
 
 			OperatingSystem := filepath.Base(filepath.Dir(path))
 			dirPath := filepath.Dir(path)
@@ -150,8 +196,12 @@ func Load(cfg *config.Config) (*[]Metrics, error) {
 
 			for index := range metrics.Commands {
 
-				command := metrics.Commands[index].loadCmdFromFile(
+				command, err := loadCmdFromFile(
 					dirPath, metrics.Commands[index].CmdGroup, metrics.Commands[index].FileName)
+
+				if err != nil {
+					return err
+				}
 
 				metrics.Commands[index].OperatingSystem = OperatingSystem
 				metrics.Commands[index].Command = command
