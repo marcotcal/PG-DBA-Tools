@@ -14,6 +14,13 @@
  ***************************************************************************/
 package models
 
+type PrometheusDefinition struct {
+	Enabled bool   `yaml:"enabled"`
+	Name    string `yaml:"name"`
+	Type    string `yaml:"type"`
+	Unit    string `yaml:"unit"`
+}
+
 type ModelColumns struct {
 	Name        string `yaml:"name"`
 	DataType    string `yaml:"data_type"`
@@ -27,22 +34,24 @@ type Model struct {
 }
 
 type QueryDefinition struct {
-	Name          string `yaml:"name"`
-	Description   string `yaml:"description"`
-	LatestVersion int    `yaml:"latest_version"`
-	FileName      string `yaml:"file_name"`
-	Query         string `yaml:"-"`
-	Model         Model  `yaml:"model"`
+	Name          string                `yaml:"name"`
+	Description   string                `yaml:"description"`
+	LatestVersion int                   `yaml:"latest_version"`
+	FileName      string                `yaml:"file_name"`
+	Query         string                `yaml:"-"`
+	Model         Model                 `yaml:"model"`
+	Prometheus    *PrometheusDefinition `yaml:"prometheus,omitempty"`
 }
 
 type CommandDefinition struct {
-	Name            string `yaml:"name"`
-	Description     string `yaml:"description"`
-	FileName        string `yaml:"file_name"`
-	CmdGroup        string `yaml:"cmd_group"`
-	OperatingSystem string `yaml:"-"`
-	Command         string `yaml:"-"`
-	Model           Model  `yaml:"model"`
+	Name            string                `yaml:"name"`
+	Description     string                `yaml:"description"`
+	FileName        string                `yaml:"file_name"`
+	CmdGroup        string                `yaml:"cmd_group"`
+	OperatingSystem string                `yaml:"-"`
+	Command         string                `yaml:"-"`
+	Model           Model                 `yaml:"model"`
+	Prometheus      *PrometheusDefinition `yaml:"prometheus,omitempty"`
 }
 
 type Metrics struct {

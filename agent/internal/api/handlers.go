@@ -1,0 +1,115 @@
+/***************************************************************************
+ *  PGDBATOOLS AGENT
+ *
+ *  START  : 2026-08-06
+ *  AUTHOR : Marco Túlio Castro
+ ***************************************************************************/
+/***************************************************************************
+ *                                                                         *
+ *   This program is free software; you can redistribute it and/or modify  *
+ *   it under the terms of the GNU General Public License as published by  *
+ *   the Free Software Foundation; either version 3 of the License, or     *
+ *   (at your option) any later version.                                   *
+ *                                                                         *
+ ***************************************************************************/
+
+package api
+
+import (
+	"encoding/json"
+	"net/http"
+)
+
+func (s *Server) handleRoot(
+	w http.ResponseWriter,
+	r *http.Request,
+) {
+
+	response := map[string]string{
+		"name":    "pgdbagent",
+		"version": "0.1.0",
+		"api":     "v1",
+	}
+
+	writeJSON(w, http.StatusOK, response)
+}
+
+func (s *Server) handleHealth(
+	w http.ResponseWriter,
+	r *http.Request,
+) {
+
+	response := map[string]string{
+		"status": "ok",
+	}
+
+	writeJSON(w, http.StatusOK, response)
+}
+
+func (s *Server) handleAgent(
+	w http.ResponseWriter,
+	r *http.Request,
+) {
+
+	response := map[string]string{
+		"name":    "pgdbagent",
+		"version": "0.1.0",
+	}
+
+	writeJSON(w, http.StatusOK, response)
+}
+
+func (s *Server) handleMetrics(
+	w http.ResponseWriter,
+	r *http.Request,
+) {
+
+	writeJSON(w, http.StatusOK, s.metrics)
+}
+
+func (s *Server) handleMetric(
+	w http.ResponseWriter,
+	r *http.Request,
+) {
+
+	name := r.PathValue("name")
+
+	for _, group := range *s.metrics {
+
+		for _, query := range group.Queries {
+
+			if query.Name == name {
+				writeJSON(w, http.StatusOK, query)
+				return
+			}
+		}
+
+		for _, command := range group.Commands {
+
+			if command.Name == name {
+				writeJSON(w, http.StatusOK, command)
+				return
+			}
+		}
+	}
+
+	http.NotFound(w, r)
+}
+
+func writeJSON(
+	w http.ResponseWriter,
+	status int,
+	data interface{},
+) {
+
+	w.Header().Set(
+		"Content-Type",
+		"application/json; charset=utf-8",
+	)
+
+	w.WriteHeader(status)
+
+	if err := json.NewEncoder(w).Encode(data); err != nil {
+		return
+	}
+}

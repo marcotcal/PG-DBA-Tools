@@ -18,8 +18,8 @@ package main
 import (
 	"context"
 	"flag"
-	"fmt"
 	"log"
+	"pgdbagent/internal/api"
 	"pgdbagent/internal/config"
 	"pgdbagent/internal/db"
 	"pgdbagent/internal/loader"
@@ -47,24 +47,35 @@ func main() {
 		log.Fatal(err)
 	}
 
-	for _, metric := range *metrics {
+	apiServer := api.NewServer(
+		"127.0.0.1",
+		19287,
+		metrics,
+	)
 
-		if len(metric.Queries) > 0 {
-			fmt.Println("Group: ", metric.Group, " Cluster Version:", metric.PostgreSQLVersion)
-			for _, query := range metric.Queries {
-				fmt.Println("   Query Name: ", query.Name)
-				//fmt.Println(query.Query)
-			}
-		}
-
-		if len(metric.Commands) > 0 {
-			fmt.Println("Operating System:", metric.OperatingSystem)
-			for _, command := range metric.Commands {
-				fmt.Println("   Command Group: ", command.CmdGroup, "Command Name: ", command.Name)
-				//fmt.Println(query.Query)
-			}
-		}
-
+	if err := apiServer.Start(); err != nil {
+		log.Fatal(err)
 	}
 
+	/*
+		for _, metric := range *metrics {
+
+			if len(metric.Queries) > 0 {
+				fmt.Println("Group: ", metric.Group, " Cluster Version:", metric.PostgreSQLVersion)
+				for _, query := range metric.Queries {
+					fmt.Println("   Query Name: ", query.Name)
+					//fmt.Println(query.Query)
+				}
+			}
+
+			if len(metric.Commands) > 0 {
+				fmt.Println("Operating System:", metric.OperatingSystem)
+				for _, command := range metric.Commands {
+					fmt.Println("   Command Group: ", command.CmdGroup, "Command Name: ", command.Name)
+					//fmt.Println(query.Query)
+				}
+			}
+
+		}
+	*/
 }
