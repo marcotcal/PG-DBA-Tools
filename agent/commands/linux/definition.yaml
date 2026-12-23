@@ -38,22 +38,51 @@ commands:
     description: Show CPU Usage
     type: bash
     cmd_group: cpu
-    file_name: cpu_usage.sh  
+    file_name: cpu_usage.sh 
+    model:
+      model_type: percentage
+      header: 0
+      columns:
+      - name: cpu_usage  
+        data_type: integer
+        description: CPU Usage (last second)
+
 
   - name: free_memory_percent
     description: Show Free Memory
     type: command
     cmd_group: memory
     file_name: free_memory_percent
+    model:
+      model_type: percentage
+      header: 0
+      columns:
+      - name: cpu_usage  
+        data_type: float
+        description: Free Memory
 
   - name: timezone
     description: Return System Timezone
     type: command
     cmd_group: other
     file_name: timezone
+    model:
+      model_type: string
+      header: 0
+      columns:
+      - name: time_zone  
+        data_type: string
+        description: Time Zone
 
   - name: disk_usage
     description: Show disk Usage
     type: command
     cmd_group: storage
     file_name: disk_usage  
+    model:
+      model_type: percentage
+      header: 0
+      columns:
+      - name: disk_usage  
+        data_type: float
+        description: Disk Usage
