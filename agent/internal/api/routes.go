@@ -40,4 +40,20 @@ func (s *Server) registerRoutes(mux *http.ServeMux) {
 		"GET /api/v1/metrics/{name}",
 		s.handleMetric,
 	)
+
+	mux.HandleFunc(
+		"GET /api/v1/operating_systems",
+		s.handleOperatingSystems,
+	)
+
+	mux.HandleFunc(
+		"GET /api/v1/postgresql_versions",
+		s.handlePostgreSQLVersions,
+	)
+
+	mux.HandleFunc(
+		"GET /api/v1/metrics_names",
+		s.handleMetricsNames,
+	)
+
 }

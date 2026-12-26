@@ -19,25 +19,33 @@ import (
 	"context"
 	"flag"
 	"log"
+	"os"
+	"os/signal"
 	"pgdbagent/internal/api"
 	"pgdbagent/internal/config"
 	"pgdbagent/internal/db"
 	"pgdbagent/internal/loader"
+	"pgdbagent/internal/scheduler"
+	"syscall"
+	"time"
 )
 
 func main() {
 
-	ctx := context.Background()
 	configPath := flag.String("config", "config.yaml", "Configuration File")
 	flag.Parse()
+
+	ctx := context.Background()
 
 	cfg, err := config.Load(*configPath)
 	if err != nil {
 		log.Fatal(err)
 	}
+
 	if err := cfg.Validate(); err != nil {
 		log.Fatal(err)
 	}
+
 	if cfg != nil {
 		_ = db.Connect(ctx, cfg)
 	}
@@ -47,35 +55,45 @@ func main() {
 		log.Fatal(err)
 	}
 
+	// Operating system signal cancellable context
+	ctx, stop := signal.NotifyContext(
+		ctx,
+		os.Interrupt,
+		syscall.SIGTERM,
+	)
+	defer stop()
+
+	// Create server API
 	apiServer := api.NewServer(
 		"127.0.0.1",
 		19287,
 		metrics,
 	)
 
+	// Start scheduler
+	go scheduler.Start(ctx, cfg)
+
+	// Wait for terminate request
+	go func() {
+		<-ctx.Done()
+		log.Println("Shutdown requested...")
+
+		// Finish API with 10 seconds timeout
+		shutdownCtx, cancel := context.WithTimeout(
+			context.Background(),
+			10*time.Second,
+		)
+		defer cancel()
+
+		if err := apiServer.Stop(shutdownCtx); err != nil {
+			log.Printf("API shutdown error: %v", err)
+		}
+	}()
+
+	// Start API (blocking)
 	if err := apiServer.Start(); err != nil {
 		log.Fatal(err)
 	}
 
-	/*
-		for _, metric := range *metrics {
-
-			if len(metric.Queries) > 0 {
-				fmt.Println("Group: ", metric.Group, " Cluster Version:", metric.PostgreSQLVersion)
-				for _, query := range metric.Queries {
-					fmt.Println("   Query Name: ", query.Name)
-					//fmt.Println(query.Query)
-				}
-			}
-
-			if len(metric.Commands) > 0 {
-				fmt.Println("Operating System:", metric.OperatingSystem)
-				for _, command := range metric.Commands {
-					fmt.Println("   Command Group: ", command.CmdGroup, "Command Name: ", command.Name)
-					//fmt.Println(query.Query)
-				}
-			}
-
-		}
-	*/
+	log.Println("Agent stopped.")
 }

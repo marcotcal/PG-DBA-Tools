@@ -112,9 +112,6 @@ func Load(cfg *config.Config) (*[]models.Metrics, error) {
 				}
 
 				for i, version := range versionDirs {
-					if err != nil {
-						log.Fatal(err)
-					}
 					if version.Name() == "definition.yaml" {
 						continue
 					}

@@ -67,6 +67,86 @@ func (s *Server) handleMetrics(
 	writeJSON(w, http.StatusOK, s.metrics)
 }
 
+func (s *Server) handleMetricsNames(w http.ResponseWriter, r *http.Request) {
+	response := MetricsNames{
+		Queries:  []QueryInfo{},
+		Commands: []CommandInfo{},
+	}
+
+	for _, metric := range *s.metrics {
+
+		for _, query := range metric.Queries {
+			response.Queries = append(response.Queries, QueryInfo{
+				Name:              query.Name,
+				Description:       query.Description,
+				PostgreSQLVersion: metric.PostgreSQLVersion,
+			})
+		}
+
+		for _, command := range metric.Commands {
+			response.Commands = append(response.Commands, CommandInfo{
+				Name:            command.Name,
+				Description:     command.Description,
+				OperatingSystem: command.OperatingSystem,
+			})
+		}
+	}
+
+	writeJSON(w, http.StatusOK, response)
+}
+
+func (s *Server) handleOperatingSystems(w http.ResponseWriter, r *http.Request) {
+	response := OperatingSystems{
+		OSNames: []string{},
+	}
+
+	osNames := make(map[string]struct{})
+
+	for _, metric := range *s.metrics {
+
+		for _, command := range metric.Commands {
+
+			osName := command.OperatingSystem
+
+			if _, exists := osNames[osName]; exists {
+				continue
+			}
+
+			osNames[osName] = struct{}{}
+
+			response.OSNames = append(response.OSNames, osName)
+		}
+	}
+
+	writeJSON(w, http.StatusOK, response)
+}
+
+func (s *Server) handlePostgreSQLVersions(w http.ResponseWriter, r *http.Request) {
+	response := PostgreSQLVersions{
+		Versions: []string{},
+	}
+
+	versions := make(map[string]struct{})
+
+	for _, metric := range *s.metrics {
+
+		//for _, query := range metric {
+
+		version := metric.PostgreSQLVersion
+
+		if _, exists := versions[version]; exists {
+			continue
+		}
+
+		versions[version] = struct{}{}
+
+		response.Versions = append(response.Versions, version)
+		//}
+	}
+
+	writeJSON(w, http.StatusOK, response)
+}
+
 func (s *Server) handleMetric(
 	w http.ResponseWriter,
 	r *http.Request,

@@ -70,6 +70,6 @@ func (s *Server) Start() error {
 }
 
 func (s *Server) Stop(ctx context.Context) error {
-
+	fmt.Println("Stopping http server...")
 	return s.httpServer.Shutdown(ctx)
 }
