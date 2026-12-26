@@ -34,13 +34,13 @@ type Model struct {
 }
 
 type QueryDefinition struct {
-	Name          string                `yaml:"name"`
-	Description   string                `yaml:"description"`
-	LatestVersion int                   `yaml:"latest_version"`
-	FileName      string                `yaml:"file_name"`
-	Query         string                `yaml:"-"`
-	Model         Model                 `yaml:"model"`
-	Prometheus    *PrometheusDefinition `yaml:"prometheus,omitempty"`
+	Name        string                `yaml:"name"`
+	Description string                `yaml:"description"`
+	Version     int                   `yaml:"latest_version"`
+	FileName    string                `yaml:"file_name"`
+	Query       string                `yaml:"-"`
+	Model       Model                 `yaml:"model"`
+	Prometheus  *PrometheusDefinition `yaml:"prometheus,omitempty"`
 }
 
 type CommandDefinition struct {
@@ -55,12 +55,12 @@ type CommandDefinition struct {
 }
 
 type Metrics struct {
-	Queries           []QueryDefinition   `yaml:"queries"`
-	Commands          []CommandDefinition `yaml:"commands"`
-	Group             string              `yaml:"-"`
-	GroupLevel        int                 `yaml:"-"`
-	OperatingSystem   string              `yaml:"-"`
-	Path              string              `yaml:"-"`
-	VersionsInPath    []string            `yaml:"-"`
-	PostgreSQLVersion string              `yaml:"-"`
+	Queries            []QueryDefinition   `yaml:"queries"`
+	Commands           []CommandDefinition `yaml:"commands"`
+	Group              string              `yaml:"-"`
+	GroupLevel         int                 `yaml:"-"`
+	OperatingSystem    string              `yaml:"-"`
+	Path               string              `yaml:"-"`
+	VersionsInPath     []string            `yaml:"-"`
+	LatestQueryVersion string              `yaml:"-"`
 }

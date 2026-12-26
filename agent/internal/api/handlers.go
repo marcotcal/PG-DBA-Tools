@@ -18,6 +18,7 @@ package api
 import (
 	"encoding/json"
 	"net/http"
+	"strconv"
 )
 
 func (s *Server) handleRoot(
@@ -130,18 +131,18 @@ func (s *Server) handlePostgreSQLVersions(w http.ResponseWriter, r *http.Request
 
 	for _, metric := range *s.metrics {
 
-		//for _, query := range metric {
+		for _, query := range metric.Queries {
 
-		version := metric.PostgreSQLVersion
+			version := strconv.Itoa(query.Version)
 
-		if _, exists := versions[version]; exists {
-			continue
+			if _, exists := versions[version]; exists {
+				continue
+			}
+
+			versions[version] = struct{}{}
+
+			response.Versions = append(response.Versions, version)
 		}
-
-		versions[version] = struct{}{}
-
-		response.Versions = append(response.Versions, version)
-		//}
 	}
 
 	writeJSON(w, http.StatusOK, response)

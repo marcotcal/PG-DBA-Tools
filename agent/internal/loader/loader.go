@@ -121,7 +121,7 @@ func Load(cfg *config.Config) (*[]models.Metrics, error) {
 				metrics.Group = group
 				metrics.GroupLevel = len(parts)
 				metrics.Path = path
-				metrics.PostgreSQLVersion = cluster.MajorVersion
+				metrics.LatestQueryVersion = cluster.MajorVersion
 
 				for index := range metrics.Queries {
 
@@ -189,7 +189,7 @@ func Load(cfg *config.Config) (*[]models.Metrics, error) {
 			metrics.GroupLevel = 0
 			metrics.Group = ""
 			metrics.Path = path
-			metrics.PostgreSQLVersion = ""
+			metrics.LatestQueryVersion = ""
 
 			for index := range metrics.Commands {
 
