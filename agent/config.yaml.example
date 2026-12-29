@@ -4,20 +4,24 @@ agent:
   log_level: info
 
 server:
-  url: http://your.domain:2345/api
+  url: http://your.domain:19287/api
   api_key: xxxxxxxxxxxxxxxxx
 
 instances:
   - name: connection_name
     host: host_name
+    version: 18
     database: database_name
     user: user_name
     port: 5433
     password: 
+    active: true
 
   - name: other_connection_name
     host: host_name
+    version: 16
     database: database_name
     user: user_name
     port: 5432
     password:
+    active: true
