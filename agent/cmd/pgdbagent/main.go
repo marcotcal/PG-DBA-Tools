@@ -18,6 +18,7 @@ package main
 import (
 	"context"
 	"flag"
+	"fmt"
 	"log"
 	"os"
 	"os/signal"
@@ -46,8 +47,13 @@ func main() {
 		log.Fatal(err)
 	}
 
-	if cfg != nil {
-		_ = db.Connect(ctx, cfg)
+	databases, err := db.Connect(ctx, cfg)
+	if err != nil {
+		log.Fatal(err)
+	}
+
+	for _, database := range databases.Databases {
+		fmt.Printf("Opening database: %s \n", database.Config.Name)
 	}
 
 	metrics, err := loader.Load(cfg)

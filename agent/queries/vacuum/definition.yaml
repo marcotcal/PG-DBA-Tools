@@ -4,6 +4,11 @@ queries:
     latest_version: 18
     file_name: last_execution.sql
 
+  - name: progress
+    description: Vacuum Progress
+    latest_version: 18
+    file_name: progress.sql
+
   - name: table_candidates
     description: Tables that most need autovacuum
     latest_version: 18

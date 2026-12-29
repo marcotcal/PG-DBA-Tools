@@ -34,12 +34,14 @@ type ServerConfig struct {
 
 type InstanceConfig struct {
 	Name         string `yaml:"name"`
+	Version      int    `yaml:"version"`
+	MajorVersion string `yaml:"-"`
 	Host         string `yaml:"host"`
 	Port         int    `yaml:"port"`
 	Database     string `yaml:"database"`
 	User         string `yaml:"user"`
 	Password     string `yaml:"password"`
-	MajorVersion string `yaml:"-"`
+	Active       bool   `yaml:"active"`
 }
 
 func Load(filename string) (*Config, error) {
@@ -57,6 +59,10 @@ func Load(filename string) (*Config, error) {
 	}
 
 	for index, db := range cfg.Instances {
+
+		if !cfg.Instances[index].Active {
+			continue
+		}
 
 		if db.Password == "" {
 			pass := os.Getenv("PG_PASSWORD")
@@ -77,6 +83,10 @@ func (cfg *Config) Validate() error {
 	}
 
 	for _, inst := range cfg.Instances {
+
+		if !inst.Active {
+			continue
+		}
 
 		if inst.Host == "" {
 			return fmt.Errorf("instance '%s': host not informed", inst.Name)

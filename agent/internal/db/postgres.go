@@ -12,6 +12,7 @@ package db
 
 import (
 	"context"
+	"fmt"
 	"log"
 	"pgdbagent/internal/config"
 	"strconv"
@@ -46,12 +47,19 @@ func ConnectionString(inst *config.InstanceConfig) string {
 	return connStr
 }
 
-func Connect(ctx context.Context, cfg *config.Config) (databases *Databases) {
+func Connect(ctx context.Context, cfg *config.Config) (*Databases, error) {
 
 	var majorVersion string
 	data := &Databases{}
 
-	for index, instance := range cfg.Instances {
+	for index := range cfg.Instances {
+
+		instance := &cfg.Instances[index]
+
+		if !instance.Active {
+			continue
+		}
+
 		conn, err := pgx.Connect(ctx, ConnectionString(&cfg.Instances[index]))
 		if err != nil {
 			log.Printf("Error connecting in %s: %v", instance.Name, err)
@@ -64,7 +72,9 @@ func Connect(ctx context.Context, cfg *config.Config) (databases *Databases) {
 		).Scan(&majorVersion)
 
 		if err != nil {
-			log.Fatal(err)
+			conn.Close(ctx)
+			return nil, fmt.Errorf("cannot retrieve version from %s: %w",
+				instance.Name, err)
 		}
 
 		cfg.Instances[index].MajorVersion = majorVersion
@@ -72,5 +82,5 @@ func Connect(ctx context.Context, cfg *config.Config) (databases *Databases) {
 		data.append(&cfg.Instances[index], conn)
 
 	}
-	return data
+	return data, nil
 }

@@ -18,7 +18,6 @@ package api
 import (
 	"encoding/json"
 	"net/http"
-	"strconv"
 )
 
 func (s *Server) handleRoot(
@@ -78,9 +77,8 @@ func (s *Server) handleMetricsNames(w http.ResponseWriter, r *http.Request) {
 
 		for _, query := range metric.Queries {
 			response.Queries = append(response.Queries, QueryInfo{
-				Name:              query.Name,
-				Description:       query.Description,
-				PostgreSQLVersion: metric.PostgreSQLVersion,
+				Name:        query.Name,
+				Description: query.Description,
 			})
 		}
 
@@ -126,25 +124,25 @@ func (s *Server) handlePostgreSQLVersions(w http.ResponseWriter, r *http.Request
 	response := PostgreSQLVersions{
 		Versions: []string{},
 	}
+	/*
+		versions := make(map[string]struct{})
 
-	versions := make(map[string]struct{})
+		for _, metric := range *s.metrics {
 
-	for _, metric := range *s.metrics {
+			for _, query := range metric.Queries {
 
-		for _, query := range metric.Queries {
+				version := "18"
 
-			version := strconv.Itoa(query.Version)
+				if _, exists := versions[version]; exists {
+					continue
+				}
 
-			if _, exists := versions[version]; exists {
-				continue
+				versions[version] = struct{}{}
+
+				response.Versions = append(response.Versions, version)
 			}
-
-			versions[version] = struct{}{}
-
-			response.Versions = append(response.Versions, version)
 		}
-	}
-
+	*/
 	writeJSON(w, http.StatusOK, response)
 }
 

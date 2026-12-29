@@ -1,15 +1,12 @@
 queries:
   - name: bloking
     description: List bloacked process who is bloking and who is blocked
-    latest_version: 18
     file_name: blocked.sql
 
   - name: deadlocks
     description: total deadlocks per database
-    latest_version: 18
     file_name: deadlocks.sql
 
   - name: waiting
     description: Queries in waiting state
-    latest_version: 18
     file_name: waiting.sql  
