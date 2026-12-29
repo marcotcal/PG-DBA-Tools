@@ -74,6 +74,7 @@ func main() {
 		"127.0.0.1",
 		19287,
 		metrics,
+		&cfg.Instances,
 	)
 
 	// Start scheduler

@@ -5,7 +5,8 @@ type OperatingSystems struct {
 }
 
 type PostgreSQLVersions struct {
-	Versions []string `json:"postgresql_version"`
+	VersionsActive   []int `json:"versions_active"`
+	VersionsInactive []int `json:"versions_inactive"`
 }
 
 type QueryInfo struct {

@@ -22,22 +22,26 @@ import (
 	"net/http"
 	"time"
 
+	"pgdbagent/internal/config"
 	"pgdbagent/internal/models"
 )
 
 type Server struct {
 	httpServer *http.Server
 	metrics    *[]models.Metrics
+	instances  *[]config.InstanceConfig
 }
 
 func NewServer(
 	host string,
 	port int,
 	metrics *[]models.Metrics,
+	instances *[]config.InstanceConfig,
 ) *Server {
 
 	server := &Server{
-		metrics: metrics,
+		metrics:   metrics,
+		instances: instances,
 	}
 
 	mux := http.NewServeMux()

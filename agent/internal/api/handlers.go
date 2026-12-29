@@ -122,27 +122,41 @@ func (s *Server) handleOperatingSystems(w http.ResponseWriter, r *http.Request) 
 
 func (s *Server) handlePostgreSQLVersions(w http.ResponseWriter, r *http.Request) {
 	response := PostgreSQLVersions{
-		Versions: []string{},
+		VersionsActive:   []int{},
+		VersionsInactive: []int{},
 	}
-	/*
-		versions := make(map[string]struct{})
 
-		for _, metric := range *s.metrics {
+	versions_active := make(map[int]struct{})
+	versions_inactive := make(map[int]struct{})
 
-			for _, query := range metric.Queries {
+	for _, instance := range *s.instances {
 
-				version := "18"
+		if instance.Active {
 
-				if _, exists := versions[version]; exists {
-					continue
-				}
+			var version = instance.Version
 
-				versions[version] = struct{}{}
-
-				response.Versions = append(response.Versions, version)
+			if _, exists := versions_active[version]; exists {
+				continue
 			}
+
+			versions_active[version] = struct{}{}
+
+			response.VersionsActive = append(response.VersionsActive, version)
+
+		} else {
+
+			var version = instance.Version
+
+			if _, exists := versions_inactive[version]; exists {
+				continue
+			}
+
+			versions_inactive[version] = struct{}{}
+
+			response.VersionsInactive = append(response.VersionsInactive, version)
+
 		}
-	*/
+	}
 	writeJSON(w, http.StatusOK, response)
 }
 
@@ -156,7 +170,6 @@ func (s *Server) handleMetric(
 	for _, group := range *s.metrics {
 
 		for _, query := range group.Queries {
-
 			if query.Name == name {
 				writeJSON(w, http.StatusOK, query)
 				return
