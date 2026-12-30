@@ -17,39 +17,58 @@ package api
 
 import (
 	"crypto/subtle"
+	"log"
 	"net/http"
 	"strings"
 )
 
 func (s *Server) authMiddleware(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		// Optional: allow /health without authentication
-		if r.URL.Path == "/health" {
+		// Corrigido para bater certo com registerRoutes (/api/v1/health)
+		if r.URL.Path == "/api/v1/health" {
 			next.ServeHTTP(w, r)
 			return
 		}
 
-		// If no token is configured in the YAML, block for security reasons
-		if s.apiToken == "" {
-			http.Error(w, `{"error":"API token not configured"}`, http.StatusInternalServerError)
+		// Se nenhuma API key estiver configurada no YAML, bloqueia por segurança
+		if s.apiKeys == nil || len(*s.apiKeys) == 0 {
+			writeJSON(w, http.StatusInternalServerError, map[string]string{
+				"error": "API keys not configured",
+			})
 			return
 		}
 
 		authHeader := r.Header.Get("Authorization")
 		if authHeader == "" || !strings.HasPrefix(authHeader, "Bearer ") {
 			w.Header().Set("WWW-Authenticate", `Bearer realm="pgdbagent"`)
-			http.Error(w, `{"error":"Unauthorized"}`, http.StatusUnauthorized)
+			writeJSON(w, http.StatusUnauthorized, map[string]string{
+				"error": "Unauthorized",
+			})
 			return
 		}
 
-		token := strings.TrimPrefix(authHeader, "Bearer ")
+		providedToken := strings.TrimPrefix(authHeader, "Bearer ")
 
-		// If no token is configured in the YAML, block for security reasons
-		if subtle.ConstantTimeCompare([]byte(token), []byte(s.apiToken)) != 1 {
-			http.Error(w, `{"error":"Invalid token"}`, http.StatusUnauthorized)
+		clientName, valid := s.validateAPIKey(providedToken)
+		if !valid {
+			writeJSON(w, http.StatusUnauthorized, map[string]string{
+				"error": "Invalid token",
+			})
 			return
 		}
+
+		// Log útil para auditar quem acedeu (prometheus, pgdbatools ou patroni)
+		log.Printf("[%s] %s %s", clientName, r.Method, r.URL.Path)
 
 		next.ServeHTTP(w, r)
 	})
+}
+
+func (s *Server) validateAPIKey(providedToken string) (string, bool) {
+	for _, apiKey := range *s.apiKeys {
+		if apiKey.Key != "" && subtle.ConstantTimeCompare([]byte(providedToken), []byte(apiKey.Key)) == 1 {
+			return apiKey.Name, true
+		}
+	}
+	return "", false
 }

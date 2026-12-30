@@ -75,7 +75,7 @@ func main() {
 		19287,
 		metrics,
 		&cfg.Instances,
-		cfg.Server.APIKey,
+		&cfg.Server.APIKeys,
 	)
 
 	// Start scheduler

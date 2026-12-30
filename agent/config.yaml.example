@@ -5,7 +5,13 @@ agent:
 
 server:
   url: http://your.domain:19287/api
-  api_key: xxxxxxxxxxxxxxxxx
+  api_keys:
+    - name: "prometheus"
+      key: keykeykeykeykeykeykeykey!
+    - name: "pgdbatools"
+      key: key1key1key1key1key1key1!
+    - name: "patroni"
+      key: key2key2key2key2key2key2!
 
 instances:
   - name: connection_name

@@ -27,9 +27,14 @@ type AgentConfig struct {
 	LogLevel string `yaml:"log_level"`
 }
 
+type APIKeyConfig struct {
+	Name string `yaml:"name"`
+	Key  string `yaml:"key"`
+}
+
 type ServerConfig struct {
-	URL    string `yaml:"url"`
-	APIKey string `yaml:"api_key"`
+	URL     string         `yaml:"url"`
+	APIKeys []APIKeyConfig `yaml:"api_keys"`
 }
 
 type InstanceConfig struct {

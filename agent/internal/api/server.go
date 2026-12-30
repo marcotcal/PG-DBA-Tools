@@ -30,7 +30,7 @@ type Server struct {
 	httpServer *http.Server
 	metrics    *[]models.Metrics
 	instances  *[]config.InstanceConfig
-	apiToken   string
+	apiKeys    *[]config.APIKeyConfig
 }
 
 func NewServer(
@@ -38,13 +38,13 @@ func NewServer(
 	port int,
 	metrics *[]models.Metrics,
 	instances *[]config.InstanceConfig,
-	apiToken string,
+	apiKeys *[]config.APIKeyConfig,
 ) *Server {
 
 	server := &Server{
 		metrics:   metrics,
 		instances: instances,
-		apiToken:  apiToken,
+		apiKeys:   apiKeys,
 	}
 
 	mux := http.NewServeMux()
