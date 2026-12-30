@@ -30,6 +30,7 @@ type Server struct {
 	httpServer *http.Server
 	metrics    *[]models.Metrics
 	instances  *[]config.InstanceConfig
+	apiKeys    *[]config.APIKeyConfig
 }
 
 func NewServer(
@@ -37,11 +38,13 @@ func NewServer(
 	port int,
 	metrics *[]models.Metrics,
 	instances *[]config.InstanceConfig,
+	apiKeys *[]config.APIKeyConfig,
 ) *Server {
 
 	server := &Server{
 		metrics:   metrics,
 		instances: instances,
+		apiKeys:   apiKeys,
 	}
 
 	mux := http.NewServeMux()
@@ -50,7 +53,7 @@ func NewServer(
 
 	server.httpServer = &http.Server{
 		Addr:              fmt.Sprintf("%s:%d", host, port),
-		Handler:           mux,
+		Handler:           server.authMiddleware(mux),
 		ReadHeaderTimeout: 5 * time.Second,
 	}
 
