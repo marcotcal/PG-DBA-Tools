@@ -25,6 +25,7 @@ type AgentConfig struct {
 	Name     string `yaml:"name"`
 	Interval string `yaml:"interval"`
 	LogLevel string `yaml:"log_level"`
+	LogFile  string `yaml:"log_file"`
 }
 
 type ServerConfig struct {

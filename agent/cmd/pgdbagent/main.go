@@ -47,6 +47,17 @@ func main() {
 		log.Fatal(err)
 	}
 
+	if cfg.Agent.LogFile != "" {
+		logFile, err := os.OpenFile(cfg.Agent.LogFile, os.O_CREATE|os.O_WRONLY|os.O_APPEND, 0640)
+		if err != nil {
+			log.Fatalf("Erro ao abrir ficheiro de log: %v", err)
+		}
+		defer logFile.Close()
+
+		// Redireciona todos os log.Printf / log.Println do programa (incluindo do middleware) para o ficheiro
+		log.SetOutput(logFile)
+	}
+
 	databases, err := db.Connect(ctx, cfg)
 	if err != nil {
 		log.Fatal(err)

@@ -2,6 +2,7 @@ agent:
   name: pgdbagent
   interval: 30s
   log_level: info
+  log_file: /var/log/pgdbagent/agent.log
 
 server:
   url: http://your.domain:2345/api
